@@ -34,10 +34,10 @@ export function parseWidget(js: string): WidgetRow[] {
   const html = js.replace(/\\"/g, '"').replace(/\\\//g, "/").replace(/\\n/g, "\n");
   // An empty shelf still has the container; a changed widget does not.
   if (!html.includes("gr_custom_container")) throw new Error("unrecognised widget response");
-  return html
-    .split('<div class="gr_custom_each_container')
-    .slice(1)
-    .map((row) => {
+  const rows = html.split('<div class="gr_custom_each_container').slice(1);
+  // Book links but no rows means the row markup changed, not that the shelf is empty.
+  if (!rows.length && html.includes("/review/show/")) throw new Error("widget has books but no rows");
+  return rows.map((row) => {
       const title = /<a title="([^"]+)"/.exec(row)?.[1];
       const cover = /<img alt="[^"]*"[^>]* src="([^"]*\/books\/\d+l\/(\d+)\.[^"]+)"/.exec(row);
       const author = /gr_custom_author[^>]*>([\s\S]*?)<\/div>/.exec(row)?.[1];

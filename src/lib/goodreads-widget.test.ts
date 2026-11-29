@@ -3,7 +3,7 @@ import type { StoredBook } from "./goodreads";
 import { mergeCurrent, mergeRead, parseWidget } from "./goodreads-widget";
 
 const row = (id: string, title: string, stars: string) =>
-  `<div class=\\"gr_custom_each_container_1\\"><a title=\\"${title}\\" href=\\"x\\"><img alt=\\"${title}\\" src=\\"https:\\/\\/i.gr-assets.com\\/images\\/S\\/c\\/books\\/178l\\/${id}._SX98_.jpg\\" \\/><\\/a>` +
+  `<div class=\\"gr_custom_each_container_1\\"><a title=\\"${title}\\" href=\\"https:\\/\\/www.goodreads.com\\/review\\/show\\/${id}\\"><img alt=\\"${title}\\" src=\\"https:\\/\\/i.gr-assets.com\\/images\\/S\\/c\\/books\\/178l\\/${id}._SX98_.jpg\\" \\/><\\/a>` +
   `<span class=\\" staticStars\\" title=\\"${stars}\\"><\\/span><div class=\\"gr_custom_author_1\\">by <a href=\\"y\\">Ann Author<\\/a><\\/div><\\/div>`;
 const js = `var widget_code = '<div class=\\"gr_custom_container_1\\">${row("20", "New Book (Saga, #2)", "it was amazing")}${row("10", "Old Book", "liked it")}<\\/div>';`;
 
@@ -30,6 +30,8 @@ describe("goodreads widget", () => {
   it("throws on a response with no widget container or an unknown rating", () => {
     expect(() => parseWidget("<html>oops</html>")).toThrow("unrecognised widget response");
     expect(() => parseWidget(js.replace("it was amazing", "five stars"))).toThrow("unknown rating");
+    expect(() => parseWidget(js.replaceAll("gr_custom_each_container", "x"))).toThrow("no rows");
+    expect(parseWidget("<div class=\\\"gr_custom_container_1\\\"><\\/div>")).toEqual([]);
   });
 
   it("adds new books at the top, keeps saved ones and updates ratings", () => {
