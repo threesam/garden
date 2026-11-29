@@ -56,10 +56,8 @@ async function attachCoverDims(books: Book[]): Promise<void> {
 }
 
 export const load: PageServerLoad = async () => {
-  const [currentlyReading, read] = await Promise.all([
-    getBooks("currently-reading"),
-    getBooks("read"),
-  ]);
+  const currentlyReading = getBooks("currently-reading");
+  const read = getBooks("read");
 
   const sorted = [...read].sort((a, b) => b.addedAt.getTime() - a.addedAt.getTime());
 
