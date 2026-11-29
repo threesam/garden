@@ -32,6 +32,8 @@ const decode = (s: string) =>
 /** Rows of a widget response, which is a JS file wrapping an HTML string. */
 export function parseWidget(js: string): WidgetRow[] {
   const html = js.replace(/\\"/g, '"').replace(/\\\//g, "/").replace(/\\n/g, "\n");
+  // An empty shelf still has the container; a changed widget does not.
+  if (!html.includes("gr_custom_container")) throw new Error("unrecognised widget response");
   return html
     .split('<div class="gr_custom_each_container')
     .slice(1)
@@ -40,12 +42,13 @@ export function parseWidget(js: string): WidgetRow[] {
       const cover = /<img alt="[^"]*"[^>]* src="([^"]*\/books\/\d+l\/(\d+)\.[^"]+)"/.exec(row);
       const author = /gr_custom_author[^>]*>([\s\S]*?)<\/div>/.exec(row)?.[1];
       const stars = /staticStars[^>]*title="([^"]*)"/.exec(row)?.[1] ?? "";
+      if (stars && !(stars in STARS)) throw new Error(`unknown rating text: ${stars}`);
       if (!title || !cover?.[1] || !cover[2] || !author) throw new Error("unrecognised widget row");
       return {
         id: cover[2],
         title: decode(title),
         author: decode(author).replace(/^by /, ""),
-        rating: STARS[stars] ?? 0,
+        rating: STARS[stars] ?? 0, // no stars = unrated
         // The widget serves a 98px cover; the page wants the large one.
         coverUrl: cover[1].replace(/_S[XY]\d+_/, "_SY475_"),
       };
@@ -71,7 +74,7 @@ export function mergeRead(saved: StoredBook[], rows: WidgetRow[], now: Date): St
     const have = byId.get(row.id);
     if (have) {
       anchor = new Date(have.addedAt).getTime();
-      if (row.rating) have.rating = row.rating;
+      have.rating = row.rating;
       continue;
     }
     anchor += 1000;

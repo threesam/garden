@@ -69,9 +69,7 @@ export const load: PageServerLoad = async () => {
 
   const lastRead =
     [...read]
-      .filter((b) => b.readAt)
-      .sort((a, b) => b.readAt!.getTime() - a.readAt!.getTime())[0] ??
-    sorted[0] ??
+      .sort((a, b) => (b.readAt ?? b.addedAt).getTime() - (a.readAt ?? a.addedAt).getTime())[0] ??
     null;
 
   const featured = currentBook ?? lastRead;
