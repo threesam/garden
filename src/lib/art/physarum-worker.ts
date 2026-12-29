@@ -94,7 +94,7 @@ async function start(msg: StartMessage): Promise<void> {
 
   let step: () => void = exports.physarum_step;
   let image: ImageData;
-  let current: SimName = msg.sim;
+  let current = msg.sim;
 
   /**
    * (Re)initialise a simulation and REBUILD the pixel view.

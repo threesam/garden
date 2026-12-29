@@ -137,7 +137,7 @@
       return;
     }
 
-    const w: Worker = new PhysarumWorker();
+    const w = new PhysarumWorker();
     worker = w;
     w.onmessage = (
       e: MessageEvent<{
