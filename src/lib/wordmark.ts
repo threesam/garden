@@ -298,3 +298,8 @@ export function letterCells(letter: WordmarkLetter): [number, number][] {
   });
   return cells;
 }
+
+/** Each zero-length subpath becomes a dot when stroked with a round cap. */
+export function letterDotPath(letter: WordmarkLetter): string {
+  return letterCells(letter).map(([x, y]) => `M${x + 0.5} ${y + 0.5}h0`).join('');
+}

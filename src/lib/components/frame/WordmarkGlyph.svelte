@@ -1,19 +1,18 @@
 <script lang="ts">
   // One letter of the wordmark, as dots.
   //
-  // Static SVG, not canvas: with nothing animating, vector circles are the
+  // Static SVG, not canvas: with nothing animating, vector dots are the
   // sharper choice — the browser antialiases them against the real device
   // pixel grid at any zoom, where a canvas is locked to whatever backing
   // resolution it was sized at.
   //
   // Decorative: BrandSignoff carries the accessible name for the whole mark.
-  import { INK_ROWS, INK_TOP, INK_EM, PITCH_EM, FILL, letterCells, type WordmarkLetter } from '#lib/wordmark.js';
+  import { INK_ROWS, INK_TOP, INK_EM, PITCH_EM, FILL, letterDotPath, type WordmarkLetter } from '#lib/wordmark.js';
 
   let { letter }: { letter: WordmarkLetter } = $props();
 
   const cols = $derived(letter.rows[0]?.length ?? 0);
-  const cells = $derived(letterCells(letter));
-  const r = FILL / 2;
+  const dots = $derived(letterDotPath(letter));
 </script>
 
 <!-- The viewBox is cropped to the inked rows, not the full padded grid, so the
@@ -25,13 +24,12 @@
   style:height="{INK_EM}em"
   style:margin-right="{letter.gap * PITCH_EM}em"
   viewBox="0 {INK_TOP} {cols} {INK_ROWS}"
-  fill="currentColor"
+  fill="none"
   aria-hidden="true"
   focusable="false"
 >
-  {#each cells as [x, y] (`${x}-${y}`)}
-    <circle cx={x + 0.5} cy={y + 0.5} {r} />
-  {/each}
+  <!-- One path per glyph keeps every dot without hydrating 1,543 circles. -->
+  <path d={dots} stroke="currentColor" stroke-width={FILL} stroke-linecap="round" />
 </svg>
 
 <style>

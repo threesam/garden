@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLS, FILL, LETTERS, ROWS, letterCells } from './wordmark';
+import { COLS, FILL, LETTERS, ROWS, letterCells, letterDotPath } from './wordmark';
 
 // This module is generated from the hand-edited grid, so the tests guard the
 // invariants a regeneration could quietly break — not the artwork itself.
@@ -42,6 +42,18 @@ describe('wordmark', () => {
   it('carries the full 1543-dot mark', () => {
     const total = LETTERS.reduce((n, l) => n + letterCells(l).length, 0);
     expect(total).toBe(1543);
+  });
+
+  it('places a single round cap at the center of every inked cell', () => {
+    for (const letter of LETTERS) {
+      const path = letterDotPath(letter);
+      const centers = Array.from(path.matchAll(/M([0-9.]+) ([0-9.]+)h0/g), (match) => [
+        Number(match[1]) - 0.5,
+        Number(match[2]) - 0.5,
+      ]);
+      expect(centers).toEqual(letterCells(letter));
+      expect(path.replace(/M[0-9.]+ [0-9.]+h0/g, '')).toBe('');
+    }
   });
 
   it('has a dot diameter under twice the pitch, or dots would merge solid', () => {
