@@ -275,7 +275,7 @@ export const voronoi: Action<HTMLCanvasElement, VoronoiParams> = (node, initialP
   const glRaw = node.getContext('webgl', { antialias: false, alpha: false });
   if (!glRaw) return {};
   // Narrowed alias so closures (resize, render) don't see the nullable type.
-  const gl: WebGLRenderingContext = glRaw;
+  const gl = glRaw;
   gl.getExtension('OES_standard_derivatives');
 
   let raf = 0;

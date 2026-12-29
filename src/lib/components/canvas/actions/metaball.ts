@@ -66,7 +66,7 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
   const glRaw = node.getContext('webgl', { alpha: true, premultipliedAlpha: false });
   if (!glRaw) return {};
   // Narrowed alias so nested functions don't see the nullable type.
-  const gl: WebGLRenderingContext = glRaw;
+  const gl = glRaw;
 
   const vs = compileShader(gl, gl.VERTEX_SHADER, VERT);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG);

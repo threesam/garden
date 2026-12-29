@@ -26,26 +26,26 @@
  },
  "devDependencies": {
   "@eslint/js": "10.0.1",
-  "@playwright/test": "1.65.0",
-  "@sveltejs/adapter-vercel": "7.0.2",
-  "@sveltejs/kit": "3.1.1",
-  "@sveltejs/vite-plugin-svelte": "7.3.1",
+  "@playwright/test": "1.66.1",
+  "@sveltejs/adapter-vercel": "7.0.5",
+  "@sveltejs/kit": "3.7.0",
+  "@sveltejs/vite-plugin-svelte": "7.4.0",
   "@tailwindcss/vite": "4.3.5",
   "@types/d3-cloud": "1.2.9",
-  "@types/node": "26.6.6",
+  "@types/node": "26.6.12",
   "chrome-launcher": "1.2.3",
-  "eslint": "10.14.0",
+  "eslint": "10.17.0",
   "eslint-plugin-svelte": "3.24.1",
-  "globals": "17.14.0",
-  "lighthouse": "13.6.0",
-  "svelte": "5.57.3",
-  "svelte-check": "4.7.8",
+  "globals": "17.15.1",
+  "lighthouse": "13.9.1",
+  "svelte": "5.61.1",
+  "svelte-check": "4.8.2",
   "tailwindcss": "4.3.5",
   "typescript": "6.0.3",
-  "typescript-eslint": "8.72.1",
-  "vite": "8.3.6",
-  "vitest": "5.1.0",
-  "wrangler": "4.158.0"
+  "typescript-eslint": "8.79.0",
+  "vite": "8.4.6",
+  "vitest": "5.1.2",
+  "wrangler": "4.177.0"
  },
  "pnpm": {
   "onlyBuiltDependencies": [
@@ -57,14 +57,14 @@
   "#lib/*": "./src/lib/*"
  },
  "dependencies": {
-  "@fontsource-variable/recursive": "5.3.0",
-  "@fontsource/epilogue": "5.3.0",
-  "@fontsource/michroma": "5.3.0",
-  "chart.js": "4.6.1",
+  "@fontsource-variable/recursive": "6.0.1",
+  "@fontsource/epilogue": "6.0.1",
+  "@fontsource/michroma": "6.0.1",
+  "chart.js": "4.6.4",
   "d3-cloud": "1.2.9",
-  "marked": "18.1.3",
+  "marked": "18.4.4",
   "marked-emoji": "3.0.0",
   "node-emoji": "2.2.0",
-  "sharp": "0.35.5"
+  "sharp": "0.35.6"
  }
 }
