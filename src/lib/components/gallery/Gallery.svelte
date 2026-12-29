@@ -329,6 +329,7 @@
 							{#await getCanvasModule(item.handle) then CanvasComp}
 								{#if item.handle === 'self'}
 									<CanvasComp
+										gallery
 										invert
 										showLetters={false}
 										imageSrc="/assets/self-hero-mobile.webp"

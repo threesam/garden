@@ -5,6 +5,7 @@
   type Props = VoronoiParams;
 
   let {
+    gallery = false,
     invert = false,
     showLetters = true,
     imageSrc,
@@ -20,6 +21,7 @@
   let ready = $state(false);
 
   const params: VoronoiParams = $derived({
+    gallery,
     invert,
     showLetters,
     imageSrc,
