@@ -1,7 +1,7 @@
 // Makes the pictures for /links from the running page, so they match what it
 // draws: the two campfire stills (shown until scripts run) and the share image.
 // Run it again after changing campfire.ts, campfire-scene.ts or the cards:
-//   pnpm build && pnpm preview & node scripts/links-art.mjs
+//   pnpm build && pnpm preview, then in another terminal: node scripts/links-art.mjs
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 

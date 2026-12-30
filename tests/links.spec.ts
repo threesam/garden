@@ -37,9 +37,49 @@ test('a stone opens its own link, not the card under it', async ({ page }) => {
   }
 });
 
-test('nothing sticks out sideways on a small phone', async ({ page }) => {
+test('going back by keyboard never lands on a link under another card', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 640, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/links');
+  // Safari's plain Tab skips links
+  const back = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
+  await page.getByRole('link', { name: 'connect on LinkedIn' }).focus();
+  for (const link of (await page.locator('main a').all()).reverse()) {
+    await page.keyboard.press(back);
+    await expect(link).toBeFocused();
+    const seen = await link.evaluate((a) => {
+      const { x, y, width, height } = a.getBoundingClientRect();
+      return a.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+    expect(seen).toBe(true);
+  }
+});
+
+test('the still fire stays up while the graphics context is gone', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/links');
+  const lit = page.locator('.scene[data-lit]');
+  await expect(lit).toBeVisible();
+  const fire = page.locator('.scene canvas').first();
+  const context = await fire.evaluateHandle((c) =>
+    (c as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!,
+  );
+  await context.evaluate((c) => { c.loseContext(); });
+  await expect(lit).toHaveCount(0);
+  await page.setViewportSize({ width: 500, height: 700 });
+  await page.waitForTimeout(200);
+  await expect(lit).toHaveCount(0);
+  await context.evaluate((c) => { c.restoreContext(); });
+  await expect(lit).toBeVisible();
+});
+
+test('nothing sticks out sideways or overlaps on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/links');
+  const stones = await page
+    .locator('.stones a')
+    .evaluateAll((all) => all.map((a) => a.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+  stones.slice(1).forEach(({ left }, i) => { expect(left).toBeGreaterThanOrEqual(stones[i]!.right - 0.5); });
   const { inside, screen } = await page.evaluate(() => ({
     inside: document.documentElement.scrollWidth,
     screen: document.documentElement.clientWidth,

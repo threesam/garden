@@ -18,18 +18,17 @@ export const clock = () => (isStill() ? 0 : performance.now());
 
 /**
  * Calls `draw` with the page clock at up to `fps`, only while `el` can be seen.
- * Never runs under reduced motion: draw one frame yourself for that. Returns
- * the cleanup.
+ * Waits under reduced motion: draw one frame yourself for that. Returns the
+ * cleanup.
  */
 export function whileVisible(el: Element, draw: (ms: number) => void, fps: number): () => void {
-  if (isStill()) return () => undefined;
   const card = el.closest('article');
   let raf = 0;
   let last = 0;
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     // 2ms of slack, or a 60fps cap on a 60Hz screen drops every other frame
-    if (now - last < 1000 / fps - 2 || isCovered(card)) return;
+    if (now - last < 1000 / fps - 2 || isStill() || isCovered(card)) return;
     last = now;
     draw(now);
   };

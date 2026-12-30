@@ -216,6 +216,13 @@ export const campfire: Attachment<HTMLElement> = (scene) => {
     }
   };
 
+  /** Draws a frame, then swaps it in for the still. */
+  const light = () => {
+    if (!flame) return;
+    draw(clock());
+    scene.dataset['lit'] = '';
+  };
+
   const resize = new ResizeObserver(() => {
     const read = (name: string) => Number(style.getPropertyValue(name));
     width = scene.clientWidth;
@@ -231,8 +238,7 @@ export const campfire: Attachment<HTMLElement> = (scene) => {
     // the flame is soft, so it can be drawn smaller
     fire.width = width * dpr * 0.6;
     fire.height = height * dpr * 0.6;
-    draw(clock());
-    scene.dataset['lit'] = '';
+    light();
   });
   resize.observe(scene);
 
@@ -253,7 +259,7 @@ export const campfire: Attachment<HTMLElement> = (scene) => {
     'webglcontextrestored',
     () => {
       flame = createFlame(gl);
-      if (flame) scene.dataset['lit'] = '';
+      light();
     },
     { signal },
   );

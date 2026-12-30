@@ -1,7 +1,8 @@
 <script lang="ts">
   // The one link in Sam's bios (#331). Three cards and a footer; what they link
   // to lives in links.ts. Everything here is plain HTML and works with scripts
-  // off. The three sketches only draw over stills that are already there.
+  // off. The portrait and the fire draw over stills; without scripts the SIXTOM
+  // card is plain dark.
   import SeoHead from '#lib/components/SeoHead.svelte';
   import WordmarkGlyph from '#lib/components/frame/WordmarkGlyph.svelte';
   import { campfire } from '#lib/components/canvas/actions/campfire.js';
@@ -309,7 +310,8 @@
   .stones a {
     display: grid;
     place-items: center;
-    width: 32px;
+    /* 0.053 is the closest two stones get, so neighbours never overlap */
+    width: min(32px, 0.053 * var(--ring) * var(--u));
     height: 44px;
     color: #f5c86a;
     pointer-events: auto;
@@ -403,6 +405,13 @@
     .stones a:hover {
       color: #fff4d6;
     }
+  }
+
+  /* Someone on a keyboard can go back to a link under a later card, so the
+     cards come apart while one has focus. */
+  main:has(a:focus-visible) .card {
+    position: relative;
+    inset: auto;
   }
 
   /* a phone on its side: too short to stack */
