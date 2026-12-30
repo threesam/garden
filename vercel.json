@@ -3,8 +3,19 @@
   "framework": "sveltekit",
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.threesam.com" }],
+      "destination": "https://threesam.com/$1",
+      "permanent": true
+    },
+    {
       "source": "/canvas/self",
       "destination": "/self",
+      "permanent": true
+    },
+    {
+      "source": "/projects/genuary{/}?",
+      "destination": "/anything-but-analog",
       "permanent": true
     }
   ],

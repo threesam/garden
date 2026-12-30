@@ -1,4 +1,3 @@
-import { visibleSketches } from '#lib/art/registry.js';
 import { SITE_URL, SITE_PAGES } from '#lib/seo.js';
 
 export const prerender = true;
@@ -24,10 +23,8 @@ export function GET() {
       url: `${SITE_URL}${p.path}`,
       lastmod: p.path === '/thoughts' ? newestEssay : p.lastmod,
     })),
-    ...visibleSketches.map((s) => ({
-      url: `${SITE_URL}/anything-but-analog/${s.slug}`,
-      lastmod: s.date ? new Date(s.date).toISOString() : undefined,
-    })),
+    // The other sketches have no page to index: each address exists for its link
+    // preview and sends visitors on to its spot in the gallery.
     { url: `${SITE_URL}/anything-but-analog/physarum` },
     ...ESSAYS.map((e) => ({ url: `${SITE_URL}${e.path}`, lastmod: e.lastmod })),
   ];
