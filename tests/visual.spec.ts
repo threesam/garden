@@ -34,7 +34,11 @@ test.describe('visual parity', () => {
     test(`${label} ${path}`, async ({ page }) => {
       test.skip(SKIP_VISUAL_PARITY.has(label), `${label} under active redesign — re-enable after Phase 3 styling + prod update`);
       await freezePage(page);
+      // /links is its sketches, so masking them would leave nothing to compare.
+      // Under reduced motion each holds one fixed frame instead.
+      if (label === 'links') await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path, { waitUntil: 'networkidle' });
+      if (label === 'links') await page.waitForSelector('.scene[data-lit]');
       await page.addStyleTag({
         content: `
           *, *::before, *::after {
@@ -72,7 +76,7 @@ test.describe('visual parity', () => {
       // ratio), the gallery carousel strip (card positions are
       // animation-frame-dependent even after RAF freeze), and iframes
       // (Spotify embeds load asynchronously and vary by network state).
-      const masks = [
+      const masks = label === 'links' ? [] : [
         ...await page.locator('canvas').all(),
         ...await page.locator('.voronoi-banner').all(),
         ...await page.locator('[data-gallery-strip]').all(),

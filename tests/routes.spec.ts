@@ -14,6 +14,7 @@ const ROUTE_MARKERS: Record<string, string> = {
   '/benny':                         '102 Jackson Street',
   '/anything-but-analog':           'go home',
   '/self':                          'self',
+  '/links':                         'pyre divers',
 };
 
 // Patterns to ignore in console errors — they're environment artifacts,

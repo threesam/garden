@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { page } from '$app/state';
   import '../app.css';
   // Self-hosted fonts via @fontsource (drops Google Fonts CDN dependency)
   // wght = proportional weight axis (300-1000); mono = MONO axis (proportional↔mono);
@@ -44,11 +45,15 @@
   });
 </script>
 
-<!-- the guide coin leaves with everything else during the dive send-off;
-     wrapper (not Guide itself) so the fade composes with its own state -->
-<div class="guide-slot" class:diving-away={diveMode.leaving}>
-  <Guide />
-</div>
+<!-- /links is the page people land on from a bio: its own card opens the site,
+     and the coin would sit on top of it -->
+{#if page.url.pathname !== '/links'}
+  <!-- the guide coin leaves with everything else during the dive send-off;
+       wrapper (not Guide itself) so the fade composes with its own state -->
+  <div class="guide-slot" class:diving-away={diveMode.leaving}>
+    <Guide />
+  </div>
+{/if}
 <div class="bg-white">
   {@render children()}
 </div>
