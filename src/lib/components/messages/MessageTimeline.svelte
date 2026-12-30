@@ -121,7 +121,8 @@
 		<div class="flex gap-3">
 			<button
 				onclick={() => (tab = 'messages')}
-				class="font-mono text-xs tracking-label transition-colors {tab === 'messages'
+				aria-pressed={tab === 'messages'}
+				class="-my-1 min-h-6 font-mono text-xs tracking-label transition-colors {tab === 'messages'
 					? 'text-black'
 					: 'text-zinc-600 hover:text-black'}"
 			>
@@ -129,7 +130,8 @@
 			</button>
 			<button
 				onclick={() => (tab = 'media')}
-				class="font-mono text-xs tracking-label transition-colors {tab === 'media'
+				aria-pressed={tab === 'media'}
+				class="-my-1 min-h-6 font-mono text-xs tracking-label transition-colors {tab === 'media'
 					? 'text-black'
 					: 'text-zinc-600 hover:text-black'}"
 			>
