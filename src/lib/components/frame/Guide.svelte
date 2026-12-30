@@ -3,7 +3,8 @@
   import { NAV_ROUTES } from '#lib/nav.js';
   import { gameMode } from '#lib/game-mode.svelte.js';
 
-  let open = $state(false);
+  // Bindable so the layout can make the page inert while the menu covers it.
+  let { open = $bindable(false) }: { open?: boolean } = $props();
   let hovered = $state(false);
   let locked = $state(false);
   let coin: HTMLButtonElement | undefined = $state();
