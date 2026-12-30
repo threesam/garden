@@ -93,15 +93,24 @@ test('the sketches move', async ({ page }) => {
   const dots = page.locator('.sixtom canvas');
   await dots.scrollIntoViewIfNeeded();
   const frame = () => dots.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
-  const first = await frame();
-  await expect.poll(frame).not.toBe(first);
+  // twice, as the first change could be the canvas going from blank to drawn
+  for (let i = 0; i < 2; i++) {
+    const before = await frame();
+    await expect.poll(frame).not.toBe(before);
+  }
 });
 
 test('the sketches hold still under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/links');
   await expect(page.locator('.scene[data-lit]')).toBeVisible();
-  await page.waitForTimeout(300);
+  const dotsDrawn = () =>
+    page.locator('.sixtom canvas').evaluate((c) => {
+      const { width, height } = c as HTMLCanvasElement;
+      const pixels = (c as HTMLCanvasElement).getContext('2d')!.getImageData(0, 0, width, height);
+      return pixels.data.some((value) => value > 0);
+    });
+  await expect.poll(dotsDrawn).toBe(true);
   const first = await canvases(page);
   await page.waitForTimeout(500);
   expect(await canvases(page)).toEqual(first);

@@ -38,6 +38,7 @@ test.describe('visual parity', () => {
       // Under reduced motion each holds one fixed frame instead.
       if (label === 'links') await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path, { waitUntil: 'networkidle' });
+      if (label === 'links') await page.waitForSelector('.scene[data-lit]');
       await page.addStyleTag({
         content: `
           *, *::before, *::after {
