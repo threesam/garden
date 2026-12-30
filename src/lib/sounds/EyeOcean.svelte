@@ -15,6 +15,7 @@
   // when hidden. Perf: 1× DPR (soft backdrop), light per-eye arcs, no blur.
   import { onMount } from "svelte";
   import { makeNoise } from "#lib/art/noise.js";
+  import { isStill } from "#lib/components/canvas/actions/while-visible.js";
 
   interface Props {
     /** true = fullscreen fixed backdrop; false = absolute, sized to the parent element. */
@@ -310,6 +311,14 @@
       // tab returning doesn't lurch the field forward.
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
       last = now;
+      // Reduced motion: no drift, no gaze, no blink. Still drawn every frame, so
+      // the playing colours can cross over.
+      if (isStill()) {
+        nextBlink = Infinity;
+        draw(0, now);
+        return;
+      }
+      if (nextBlink === Infinity) nextBlink = now;
       draw(dt, now);
     }
     raf = requestAnimationFrame(frame);

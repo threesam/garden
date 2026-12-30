@@ -10,7 +10,8 @@ function isCovered(card: Element | null): boolean {
   return a.left === b.left && b.top - a.top < 40;
 }
 
-const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Reduced motion is on: draw one frame and hold it. */
+export const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The page clock, for a frame drawn outside the loop. Under reduced motion it
  * stands at 0, so a resize redraws the same picture. */

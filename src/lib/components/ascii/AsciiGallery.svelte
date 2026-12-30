@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
+	import { isStill } from '#lib/components/canvas/actions/while-visible.js';
 	import { asciiSrcset, type AsciiSrc } from '#lib/deana/images.js';
 	import { scheduleIdle, cancelIdle } from '#lib/perf/idle.js';
 
@@ -23,7 +24,7 @@
 	const mounted = new SvelteSet<number>([0]);
 
 	onMount(() => {
-		if (srcs.length < 2) return;
+		if (srcs.length < 2 || isStill()) return;
 		let cancelled = false;
 		let timer: ReturnType<typeof setInterval> | null = null;
 		let idleHandle: number | null = null;

@@ -1,6 +1,7 @@
 import type { Action } from 'svelte/action';
 import { compileShader } from '#lib/canvas/gl-utils.js';
 import { parseHex } from '#lib/canvas/color.js';
+import { isStill } from './while-visible.js';
 
 // ─── GLSL ────────────────────────────────────────────────────────────────────
 
@@ -189,6 +190,7 @@ class CloudPipeline {
       ro: new ResizeObserver(() => {
         entry.w = canvas.offsetWidth;
         entry.h = canvas.offsetHeight;
+        this.maybeStart();
       }),
     };
     entry.ro.observe(canvas);
@@ -343,9 +345,10 @@ class CloudPipeline {
     this.rafId = 0;
     if (!this.hasVisibleSubscriber() || !this.gl || !this.uTime || !this.offscreen) return;
 
-    if (now - this.lastRender >= MIN_FRAME_INTERVAL) {
+    const still = isStill();
+    if (still || now - this.lastRender >= MIN_FRAME_INTERVAL) {
       this.syncOffscreenSize();
-      const time = (now - this.startTime) / 1000;
+      const time = still ? 0 : (now - this.startTime) / 1000;
       this.gl.uniform1f(this.uTime, time);
       this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 4);
       this.lastRender = now;
@@ -361,7 +364,7 @@ class CloudPipeline {
       }
     }
 
-    this.rafId = requestAnimationFrame(this.render);
+    if (!still) this.rafId = requestAnimationFrame(this.render);
   };
 }
 

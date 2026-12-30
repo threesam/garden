@@ -3,6 +3,7 @@ import type { Sketch } from '#lib/art/types.js';
 import { loadSketch } from '#lib/art/load-sketch.js';
 import { mulberry32 } from '#lib/art/rng.js';
 import { makeNoise } from '#lib/art/noise.js';
+import { isStill } from '#lib/components/canvas/actions/while-visible.js';
 
 export interface SketchHostParams {
 	slug: string;
@@ -126,6 +127,9 @@ export const sketchHost: Action<HTMLCanvasElement, SketchHostParams> = (
 		rafId = 0;
 		if (!activeRef || !api || !tick) return;
 		tick(api, frame++);
+		// A backdrop holds its first frame under reduced motion. A piece someone
+		// opened to play with (interactive) is theirs to move.
+		if (params.interactive === false && isStill()) return;
 		rafId = requestAnimationFrame(tickFrame);
 	}
 

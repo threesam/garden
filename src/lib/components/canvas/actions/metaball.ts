@@ -1,5 +1,6 @@
 import type { Action } from 'svelte/action';
 import { compileShader } from '#lib/canvas/gl-utils.js';
+import { isStill } from './while-visible.js';
 
 const NUM_BALLS = 12;
 const PIXEL_SIZE = 6.0;
@@ -217,7 +218,9 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
       attracting = true;
     }
 
+    const still = isStill();
     for (const b of balls) {
+      if (still) break;
       if (attracting) {
         const dx = attractX - b.x;
         const dy = attractY - b.y;
@@ -262,7 +265,8 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
 
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    raf = requestAnimationFrame(tick);
+    // held still: the next resize or colour change asks for a new frame
+    if (!still) raf = requestAnimationFrame(tick);
   }
 
   function startTick() {
@@ -273,7 +277,10 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
   resize();
   initBalls();
 
-  const ro = new ResizeObserver(() => { resize(); });
+  const ro = new ResizeObserver(() => {
+    resize();
+    startTick();
+  });
   ro.observe(node);
 
   const io = new IntersectionObserver(
@@ -290,6 +297,7 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
   return {
     update(next: MetaballParams) {
       params = next;
+      startTick();
     },
     destroy() {
       cancelAnimationFrame(raf);
