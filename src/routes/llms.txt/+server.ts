@@ -6,6 +6,7 @@ import {
   KNOWS_ABOUT,
   SITE_PAGES,
 } from '#lib/seo.js';
+import { WEB_PROFILES } from '#lib/links.js';
 
 export const prerender = true;
 
@@ -16,6 +17,7 @@ export function GET() {
   const pages = SITE_PAGES.map(
     (p) => `- [${p.label}](${SITE_URL}${p.path}): ${p.blurb}`,
   ).join('\n');
+  const profiles = WEB_PROFILES.map((link) => `- ${link.label}: ${link.href}`).join('\n');
 
   const body = `# threesam — ${PERSON_NAME}
 
@@ -52,9 +54,7 @@ Short personal thoughts, each with its own page under /thoughts:
 - Name: ${PERSON_NAME} (also known as ${PERSON_ALT})
 - Role: Artist-Engineer
 - Works in: ${KNOWS_ABOUT.join(', ').toLowerCase()}
-- LinkedIn: https://www.linkedin.com/in/threesam/
-- GitHub: https://github.com/threesam
-- SoundCloud: https://soundcloud.com/threesam
+${profiles}
 
 ## Machine-readable indexes
 

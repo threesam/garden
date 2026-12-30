@@ -1,3 +1,5 @@
+import { SIXTOM_URL, WEB_PROFILES } from "#lib/links.js";
+
 export const SITE_URL = "https://threesam.com";
 
 export const SITE_DESCRIPTION =
@@ -112,14 +114,12 @@ const PERSON_NODE = {
     url: "https://madeincookware.com",
   },
   sameAs: [
-    "https://www.linkedin.com/in/threesam/",
-    "https://github.com/threesam",
-    "https://soundcloud.com/threesam",
+    ...WEB_PROFILES.map((link) => link.href),
     // Substack deliberately unlisted: the profile has no publication yet, and
     // a sameAs pointing at an empty shell is an anti-signal. Re-add when
     // essays actually syndicate there.
     "https://x.com/six_to_m",
-    "https://sixtom.com",
+    SIXTOM_URL,
   ],
 };
 
