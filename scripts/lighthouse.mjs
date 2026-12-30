@@ -13,6 +13,7 @@ const ROUTES = [
   '/benny',
   '/anything-but-analog',
   '/self',
+  '/links',
 ];
 
 const chrome = await launch({ chromeFlags: ['--headless=new'] });

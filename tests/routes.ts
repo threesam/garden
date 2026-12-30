@@ -8,4 +8,5 @@ export const KEPT_ROUTES = [
   { path: '/benny',                         label: 'benny' },
   { path: '/anything-but-analog',           label: 'aba-index' },
   { path: '/self',                           label: 'self' },
+  { path: '/links',                         label: 'links' },
 ];

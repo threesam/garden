@@ -15,6 +15,7 @@ test.describe('llms.txt + robots.txt + sitemap.xml', () => {
     expect(body).toContain('/self');
     expect(body).toContain('/sounds');
     expect(body).toContain('/anything-but-analog');
+    expect(body).toContain('/links');
   });
 
   test('robots.txt explicitly welcomes major AI agents and points at the sitemap', async ({ request }) => {
@@ -41,6 +42,7 @@ test.describe('llms.txt + robots.txt + sitemap.xml', () => {
     expect(body).toContain('/sounds');
     expect(body).toContain('/shelf');
     expect(body).toContain('/thoughts');
+    expect(body).toContain('/links');
   });
 });
 
@@ -53,6 +55,7 @@ test.describe('per-page schema graph', () => {
     { path: '/sounds', pageType: 'CollectionPage', expectBreadcrumb: true },
     { path: '/thoughts', pageType: 'Blog', expectBreadcrumb: true },
     { path: '/self', pageType: 'ProfilePage', expectBreadcrumb: true },
+    { path: '/links', pageType: 'ProfilePage', expectBreadcrumb: true },
     { path: '/anything-but-analog', pageType: 'CollectionPage', expectBreadcrumb: true },
     // Homepage is the single-hop root — no breadcrumb is correct.
     { path: '/', pageType: undefined as unknown as string, expectBreadcrumb: false },
