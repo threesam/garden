@@ -22,3 +22,15 @@ test('an open menu keeps Tab off the page it covers', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(firstCard).toBeFocused();
 });
+
+test('a thoughts card turns over for the keyboard, not only the mouse', async ({ page }) => {
+  await page.goto('/thoughts');
+  const card = page.locator('[data-thought-cards] a').first();
+  await page.getByRole('button', { name: 'Menu' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(card).toBeFocused();
+  await expect(card.locator('.group-hover\\:bg-coin').locator('..')).toHaveCSS(
+    'transform',
+    'matrix3d(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1)',
+  );
+});
