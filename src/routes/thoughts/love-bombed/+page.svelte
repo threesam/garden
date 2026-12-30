@@ -1,5 +1,6 @@
 <script lang="ts">
   import { MediaQuery } from "svelte/reactivity";
+  import { motion } from "#lib/motion.svelte.js";
   import { videoVisibility } from "#lib/actions/video-visibility.js";
   import { assetSize } from "#lib/asset-dimensions.js";
   import ReadMark from "#lib/components/ReadMark.svelte";
@@ -83,7 +84,7 @@
         "block w-full rounded-lg bg-black",
         c.wide ? "aspect-video" : "aspect-9/16",
       ]}
-      use:videoVisibility={{ autoplay: !calm.current }}
+      use:videoVisibility={{ autoplay: !calm.current && !motion.paused }}
     ></video>
     <figcaption class="mt-3 font-mono text-xs leading-relaxed md:text-sm">
       {#if n}<span class="text-(--soft)">{n}</span>{/if}

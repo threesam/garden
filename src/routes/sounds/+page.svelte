@@ -377,7 +377,7 @@
       <span class="dim">select a track</span>
     {/if}
   </div>
-  <span class="t" aria-label="elapsed time">{fmt(player.currentTime)}</span>
+  <span class="t"><span class="sr-only">elapsed time </span>{fmt(player.currentTime)}</span>
   <input
     class="scrub"
     type="range"
@@ -393,7 +393,7 @@
     aria-valuetext={`${fmt(player.currentTime)} of ${fmt(player.duration)}`}
     disabled={!player.track}
   />
-  <span class="t" aria-label="total duration">{fmt(player.duration)}</span>
+  <span class="t"><span class="sr-only">total duration </span>{fmt(player.duration)}</span>
 </footer>
 
 <audio bind:this={audioEl} crossorigin="anonymous" src={player.track?.src ?? ""} onended={playNext}></audio>
@@ -532,7 +532,7 @@
   }
   .badge-demo {
     color: var(--white);
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--caption-scrim); /* 0.55 lost the word on light covers */
     border: 1px solid rgba(245, 244, 240, 0.4);
   }
   .badge-score {
@@ -627,8 +627,8 @@
     font-weight: 600;
   }
   .vers {
-    color: var(--white);
-    opacity: 0.7;
+    /* dim the word, not its backing: fading both let the light eyes through */
+    color: color-mix(in srgb, var(--white) 75%, var(--black));
   }
   .dim {
     color: var(--coin);
@@ -878,7 +878,7 @@
     flex: 1 1 auto;
     min-width: 0; /* override the range input's intrinsic min so it can shrink */
     accent-color: var(--coin);
-    height: 4px;
+    height: 24px; /* the bar draws the same; this is the part you can hit */
   }
 
   @media (max-width: 640px) {

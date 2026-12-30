@@ -2,8 +2,10 @@
   import { preloadCode } from '$app/navigation';
   import { NAV_ROUTES } from '#lib/nav.js';
   import { gameMode } from '#lib/game-mode.svelte.js';
+  import MotionToggle from './MotionToggle.svelte';
 
-  let open = $state(false);
+  // Bindable so the layout can make the page inert while the menu covers it.
+  let { open = $bindable(false) }: { open?: boolean } = $props();
   let hovered = $state(false);
   let locked = $state(false);
   let coin: HTMLButtonElement | undefined = $state();
@@ -145,4 +147,5 @@
   >
     go home
   </a>
+  <MotionToggle class="absolute bottom-8 font-mono text-sm text-black" />
 </nav>

@@ -1,6 +1,7 @@
 import type { Action } from 'svelte/action';
 import { compileShader } from '#lib/canvas/gl-utils.js';
 import { parseHex } from '#lib/canvas/color.js';
+import { isStill, prefersStill } from '#lib/motion.svelte.js';
 
 // ─── GLSL ────────────────────────────────────────────────────────────────────
 
@@ -173,7 +174,7 @@ class CloudPipeline {
   private uTime: WebGLUniformLocation | null = null;
   private subscribers = new Map<HTMLCanvasElement, SubscriberEntry>();
   private rafId = 0;
-  private startTime = 0;
+  private time = 0;
   private lastRender = 0;
 
   subscribe(canvas: HTMLCanvasElement) {
@@ -189,6 +190,7 @@ class CloudPipeline {
       ro: new ResizeObserver(() => {
         entry.w = canvas.offsetWidth;
         entry.h = canvas.offsetHeight;
+        this.maybeStart();
       }),
     };
     entry.ro.observe(canvas);
@@ -210,7 +212,6 @@ class CloudPipeline {
   }
 
   private init(): boolean {
-    this.startTime = performance.now();
     this.lastRender = 0;
     this.offscreen = document.createElement('canvas');
     this.offscreen.width = 1;
@@ -343,10 +344,13 @@ class CloudPipeline {
     this.rafId = 0;
     if (!this.hasVisibleSubscriber() || !this.gl || !this.uTime || !this.offscreen) return;
 
-    if (now - this.lastRender >= MIN_FRAME_INTERVAL) {
+    const still = prefersStill();
+    const since = now - this.lastRender;
+    if (still || since >= MIN_FRAME_INTERVAL) {
       this.syncOffscreenSize();
-      const time = (now - this.startTime) / 1000;
-      this.gl.uniform1f(this.uTime, time);
+      // capped, so coming back to the tab or the page doesn't jump the clouds
+      if (!isStill()) this.time += Math.min(since, 100) / 1000;
+      this.gl.uniform1f(this.uTime, this.time);
       this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 4);
       this.lastRender = now;
 
@@ -361,7 +365,7 @@ class CloudPipeline {
       }
     }
 
-    this.rafId = requestAnimationFrame(this.render);
+    if (!still) this.rafId = requestAnimationFrame(this.render);
   };
 }
 

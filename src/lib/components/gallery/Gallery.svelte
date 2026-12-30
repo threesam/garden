@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Component } from 'svelte';
+	import { isStill, motion } from '#lib/motion.svelte.js';
 	import DanaLabel from '#lib/components/messages/DanaLabel.svelte';
 
 	type ItemHandle =
@@ -87,13 +88,22 @@
 		return p;
 	}
 
+	// Set once the strip is running, so the pause switch can stop or restart it.
+	let recruise: (() => void) | undefined;
+	$effect(() => {
+		void motion.paused;
+		recruise?.();
+	});
+
 	onMount(() => {
 		if (!stripEl) return;
 		const section = stripEl.parentElement!;
 
 		let offsetRef = 0;
-		let speedRef = SPEED;
-		let targetSpeedRef = SPEED;
+		// Reduced or paused motion: the strip only moves when it's dragged or scrolled.
+		const cruise = () => (isStill() ? 0 : SPEED);
+		let speedRef = cruise();
+		let targetSpeedRef = cruise();
 		let rafRef = 0;
 		let lastRef = performance.now();
 		let activeRangeRef: [number, number] = [0, 0];
@@ -151,6 +161,7 @@
 			offsetRef = ((offsetRef % stripW) + stripW) % stripW;
 			stripEl!.style.transform = `translate3d(${-offsetRef}px,0,0)`;
 
+			let mounting = false;
 			const stride = stripW / UNIQUE_COUNT;
 			if (measured && stride > 0) {
 				const sectionW = section.clientWidth;
@@ -162,7 +173,10 @@
 				// Slow-expand hi by 1 per frame so a fast scroll doesn't
 				// stack many mounts in the same frame — keeps the warm-up
 				// jank distributed.
-				if (hi > cur[1] + 1) hi = cur[1] + 1;
+				if (hi > cur[1] + 1) {
+					hi = cur[1] + 1;
+					mounting = true; // don't rest until every visible card is in
+				}
 				if (cur[0] !== lo || cur[1] !== hi) {
 					activeRangeRef = [lo, hi];
 					activeRange = [lo, hi];
@@ -174,6 +188,7 @@
 			}
 
 			const isIdle =
+				!mounting &&
 				targetSpeedRef === 0 &&
 				speedRef === 0 &&
 				Math.abs(drag.velocity) < 0.5 &&
@@ -208,9 +223,10 @@
 			targetSpeedRef = 0;
 		}
 		function onLeave() {
-			targetSpeedRef = SPEED;
+			targetSpeedRef = cruise();
 			wake();
 		}
+		recruise = onLeave;
 
 		function onDown(e: PointerEvent) {
 			didDrag = false;

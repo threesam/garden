@@ -283,10 +283,17 @@
      reads as one scene. Reveal mechanics inherited from the old alien gag
      (#215); the alien itself now lives in the wordmark's "a". */
   .tagline-link {
+    position: relative;
     display: inline-block;
     color: inherit;
     text-decoration: none;
     cursor: pointer;
+  }
+  /* room for a thumb without moving him: his spot has to match pyre's */
+  .tagline-link::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
   }
   /* the send-off: words fade for 1s before navigation; the diver holds
      open (even if the cursor drifts) so the hand-off is stick-to-stick.

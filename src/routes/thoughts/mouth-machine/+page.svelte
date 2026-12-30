@@ -1,5 +1,6 @@
 <script lang="ts">
   import { MediaQuery } from "svelte/reactivity";
+  import { motion } from "#lib/motion.svelte.js";
   import { videoVisibility } from "#lib/actions/video-visibility.js";
   import { assetSize } from "#lib/asset-dimensions.js";
   import ReadMark from "#lib/components/ReadMark.svelte";
@@ -173,7 +174,7 @@
               controls
               preload="none"
               class="block aspect-9/16 w-full rounded-lg bg-black"
-              use:videoVisibility={{ autoplay: !calm.current }}
+              use:videoVisibility={{ autoplay: !calm.current && !motion.paused }}
             ></video>
           {:else if m.sound}
             {@const sound = m.sound}

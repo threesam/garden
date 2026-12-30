@@ -1,4 +1,5 @@
 import type { Action } from 'svelte/action';
+import { isStill, prefersStill } from '#lib/motion.svelte.js';
 
 const SPEED = 0.3;
 const DEFAULT_REPEL_RADIUS = 180;
@@ -13,8 +14,7 @@ const DAMPING = 0.85;
 
 function pickParticleCount(): { count: number; animate: boolean } {
   if (typeof window === 'undefined') return { count: 120_000, animate: true };
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) return { count: 60_000, animate: false };
+  if (prefersStill()) return { count: 60_000, animate: false };
   const w = window.innerWidth;
   const dm = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   const isMobile = w < 768;
@@ -599,9 +599,10 @@ export const particleText: Action<HTMLCanvasElement, ParticleTextParams> = (node
     lastTickT = now;
 
     const inIdx = activeIdx;
-    const outIdx = animate ? 1 - activeIdx : activeIdx;
+    const moving = animate && !isStill();
+    const outIdx = moving ? 1 - activeIdx : activeIdx;
 
-    if (animate) {
+    if (moving) {
       gl.useProgram(updateProg);
       gl.uniform2f(uU.resolution, w, h);
       gl.uniform2f(uU.mouse, mouseX, mouseY);

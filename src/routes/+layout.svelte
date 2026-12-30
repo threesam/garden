@@ -23,6 +23,11 @@
 
   let { children }: { children: import('svelte').Snippet } = $props();
 
+  // /links has no menu, so an open one can't follow you there and lock the page.
+  const hasMenu = $derived(page.url.pathname !== '/links');
+  let menuOpen = $state(false);
+  const covered = $derived(hasMenu && menuOpen);
+
   // Analytics only fire on the canonical prod host(s). Vercel preview URLs
   // and local dev see no tracker — so feature work, link checks, and
   // automated runs don't pollute the dashboard. Hostname check happens
@@ -47,17 +52,21 @@
 
 <!-- /links is the page people land on from a bio: its own card opens the site,
      and the coin would sit on top of it -->
-{#if page.url.pathname !== '/links'}
+{#if hasMenu}
   <!-- the guide coin leaves with everything else during the dive send-off;
        wrapper (not Guide itself) so the fade composes with its own state -->
   <div class="guide-slot" class:diving-away={diveMode.leaving}>
-    <Guide />
+    <Guide bind:open={menuOpen} />
   </div>
 {/if}
-<div class="bg-white">
+<!-- inert under the open menu: it covers the whole screen, so Tab would
+     otherwise walk links nobody can see. -->
+<div class="bg-white" inert={covered}>
   {@render children()}
 </div>
-<Anchor />
+<div class="contents" inert={covered}>
+  <Anchor />
+</div>
 
 <style>
   .guide-slot.diving-away {

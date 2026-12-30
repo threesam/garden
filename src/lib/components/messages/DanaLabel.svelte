@@ -2,6 +2,7 @@
 	// The deana card's label cycles its second character — DIANA / D_ANA /
 	// DEANA / D-ANA — on a fixed-width slot so the word never reflows.
 	import { onMount } from 'svelte';
+	import { isStill, prefersStill } from '#lib/motion.svelte.js';
 
 	const CHARS = ['I', '_', 'E', '-'];
 
@@ -15,8 +16,9 @@
 	let idx = $state(0);
 
 	onMount(() => {
+		if (prefersStill()) return;
 		const id = setInterval(() => {
-			idx = (idx + 1) % CHARS.length;
+			if (!isStill()) idx = (idx + 1) % CHARS.length;
 		}, 2000);
 		return () => { clearInterval(id); };
 	});
