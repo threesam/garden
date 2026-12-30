@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Component } from 'svelte';
-	import { isStill } from '#lib/components/canvas/actions/while-visible.js';
+	import { isStill, motion } from '#lib/motion.svelte.js';
 	import DanaLabel from '#lib/components/messages/DanaLabel.svelte';
 
 	type ItemHandle =
@@ -88,12 +88,19 @@
 		return p;
 	}
 
+	// Set once the strip is running, so the pause switch can stop or restart it.
+	let recruise: (() => void) | undefined;
+	$effect(() => {
+		void motion.paused;
+		recruise?.();
+	});
+
 	onMount(() => {
 		if (!stripEl) return;
 		const section = stripEl.parentElement!;
 
 		let offsetRef = 0;
-		// Reduced motion: the strip only moves when it's dragged or scrolled.
+		// Reduced or paused motion: the strip only moves when it's dragged or scrolled.
 		const cruise = () => (isStill() ? 0 : SPEED);
 		let speedRef = cruise();
 		let targetSpeedRef = cruise();
@@ -219,6 +226,7 @@
 			targetSpeedRef = cruise();
 			wake();
 		}
+		recruise = onLeave;
 
 		function onDown(e: PointerEvent) {
 			didDrag = false;

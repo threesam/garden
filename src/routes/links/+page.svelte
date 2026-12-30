@@ -4,6 +4,7 @@
   // off. The portrait and the fire draw over stills; without scripts the SIXTOM
   // card is plain dark.
   import SeoHead from '#lib/components/SeoHead.svelte';
+  import MotionToggle from '#lib/components/frame/MotionToggle.svelte';
   import WordmarkGlyph from '#lib/components/frame/WordmarkGlyph.svelte';
   import { campfire } from '#lib/components/canvas/actions/campfire.js';
   import { goldDots } from '#lib/components/canvas/actions/gold-dots.js';
@@ -98,7 +99,10 @@
   </main>
 
   <footer>
-    <p>out here building code, content, and kids</p>
+    <div>
+      <p>out here building code, content, and kids</p>
+      <MotionToggle class="mt-1.5 text-sm" />
+    </div>
     <a class="connect" href={LINKEDIN.href} target="_blank" rel="noopener">
       connect on LinkedIn{@render icon(LINKEDIN.icon)}
     </a>

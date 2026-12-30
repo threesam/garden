@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { isStill, prefersStill } from '#lib/motion.svelte.js';
 import { cancelIdle, scheduleIdle } from '#lib/perf/idle.js';
 
 /** Phones stack the cards, and a covered card still counts as on screen. */
@@ -10,16 +11,13 @@ function isCovered(card: Element | null): boolean {
   return a.left === b.left && b.top - a.top < 40;
 }
 
-/** Reduced motion is on: draw one frame and hold it. */
-export const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** The page clock, for a frame drawn outside the loop. Under reduced motion it
  * stands at 0, so a resize redraws the same picture. */
-export const clock = () => (isStill() ? 0 : performance.now());
+export const clock = () => (prefersStill() ? 0 : performance.now());
 
 /**
  * Calls `draw` with the page clock at up to `fps`, only while `el` can be seen.
- * Waits under reduced motion: draw one frame yourself for that. Returns the
+ * Waits while motion is reduced or paused: draw one frame yourself for that. Returns the
  * cleanup.
  */
 export function whileVisible(el: Element, draw: (ms: number) => void, fps: number): () => void {

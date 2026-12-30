@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity';
   import { videoVisibility } from '#lib/actions/video-visibility.js';
+  import { motion } from '#lib/motion.svelte.js';
 
   interface Source {
     src: string;
@@ -48,6 +50,11 @@
     children,
   }: Props = $props();
 
+  // Not the autoplay attribute: the browser would start the clip before the
+  // pause switch or a reduced-motion setting could be read.
+  const calm = new MediaQuery('(prefers-reduced-motion: reduce)');
+  const plays = $derived(autoplay && !calm.current && !motion.paused);
+
   const effectiveSrc = $derived(sources ? undefined : src);
 </script>
 
@@ -61,7 +68,6 @@
 <video
   src={effectiveSrc}
   {poster}
-  autoplay={autoplay || undefined}
   controls={controls || undefined}
   loop={loop || undefined}
   muted={muted || undefined}
@@ -70,7 +76,7 @@
   fetchpriority={fetchpriority ?? 'auto'}
   aria-label={ariaLabel}
   class={klass}
-  use:videoVisibility={{ autoplay }}
+  use:videoVisibility={{ autoplay: plays }}
 >
   {#if sources}
     {#each sources as s (s.src)}

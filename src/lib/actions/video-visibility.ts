@@ -26,6 +26,7 @@ export const videoVisibility: Action<HTMLVideoElement, VideoVisibilityOptions | 
   // The reader pressed pause: autoplay leaves the clip alone until they
   // press play again.
   let held = false;
+  let inView = false;
 
   const onPause = () => {
     if (ourPause) {
@@ -48,6 +49,7 @@ export const videoVisibility: Action<HTMLVideoElement, VideoVisibilityOptions | 
   const io = new IntersectionObserver(
     ([entry]) => {
       if (!entry) return;
+      inView = entry.isIntersecting;
       if (entry.isIntersecting) {
         if (autoplay) {
           if (!held) void node.play().catch(() => undefined);
@@ -68,13 +70,15 @@ export const videoVisibility: Action<HTMLVideoElement, VideoVisibilityOptions | 
   return {
     update(newOptions: VideoVisibilityOptions | undefined) {
       const next = newOptions?.autoplay ?? false;
-      // Autoplay withdrawn (reduced motion switched on): stop what it started.
+      // Autoplay withdrawn (motion reduced or paused): stop what it started.
       if (autoplay && !next && !node.paused) {
         ourPause = true;
         node.pause();
       }
       // A resume owed under the old mode is not owed under the new one.
       if (autoplay !== next) wasPlaying = false;
+      // Autoplay given back while the clip is on screen: nothing will scroll it in.
+      if (!autoplay && next && inView && !held) void node.play().catch(() => undefined);
       autoplay = next;
     },
     destroy() {

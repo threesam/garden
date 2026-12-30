@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { isStill } from '#lib/components/canvas/actions/while-visible.js';
+	import { isStill, prefersStill } from '#lib/motion.svelte.js';
 	import { asciiSrcset, type AsciiSrc } from '#lib/deana/images.js';
 	import { scheduleIdle, cancelIdle } from '#lib/perf/idle.js';
 
@@ -24,7 +24,7 @@
 	const mounted = new SvelteSet<number>([0]);
 
 	onMount(() => {
-		if (srcs.length < 2 || isStill()) return;
+		if (srcs.length < 2 || prefersStill()) return;
 		let cancelled = false;
 		let timer: ReturnType<typeof setInterval> | null = null;
 		let idleHandle: number | null = null;
@@ -35,7 +35,7 @@
 				const next = (active + 1) % srcs.length;
 				// Hold the current frame if the next isn't bitmap-ready yet —
 				// a longer dwell beats a blank layer.
-				if (!mounted.has(next)) return;
+				if (!mounted.has(next) || isStill()) return;
 				active = next;
 				onIndexChange?.(active);
 				void decodeFrame((next + 1) % srcs.length);

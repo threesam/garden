@@ -1,6 +1,6 @@
 import type { Action } from 'svelte/action';
 import { compileShader } from '#lib/canvas/gl-utils.js';
-import { isStill } from './while-visible.js';
+import { isStill, prefersStill } from '#lib/motion.svelte.js';
 
 const NUM_BALLS = 12;
 const PIXEL_SIZE = 6.0;
@@ -189,20 +189,21 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
 
   let raf = 0;
   let isVisible = true;
-  const t0 = performance.now();
+  let t = 0;
   let lastTickT = performance.now();
 
   function tick() {
     raf = 0;
     if (!isVisible) return;
     const now = performance.now();
-    const t = (now - t0) / 1000;
     // dt expressed in 60fps-frame units, clamped so a tab-switch resume
     // doesn't fling balls across the canvas. Lets mobile (30fps) feel
     // as snappy as desktop (60fps): each tick integrates two frames'
     // worth of attract impulse + damping.
     const dt = Math.min((now - lastTickT) / 16.67, 3);
     lastTickT = now;
+    const still = isStill();
+    if (!still) t += dt / 60;
 
     let attractX = 0;
     let attractY = 0;
@@ -218,7 +219,6 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
       attracting = true;
     }
 
-    const still = isStill();
     for (const b of balls) {
       if (still) break;
       if (attracting) {
@@ -265,8 +265,8 @@ export const metaball: Action<HTMLCanvasElement, MetaballParams> = (node, initia
 
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    // held still: the next resize or colour change asks for a new frame
-    if (!still) raf = requestAnimationFrame(tick);
+    // reduced motion: the next resize or colour change asks for a new frame
+    if (!prefersStill()) raf = requestAnimationFrame(tick);
   }
 
   function startTick() {

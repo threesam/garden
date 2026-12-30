@@ -3,8 +3,9 @@
   // hands over the canvas once and then does nothing per frame, which is where
   // the actual performance claim lives. Wasm on the main thread would still
   // block; OffscreenCanvas plus a worker is what takes the cost to zero.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import SeoHead from '#lib/components/SeoHead.svelte';
+  import { isStill, motion } from '#lib/motion.svelte.js';
   import { collectionPageNode } from '#lib/seo.js';
   import PhysarumWorker from '#lib/art/physarum-worker.js?worker';
   import type { InboundMessage, SimName } from '#lib/art/physarum-worker.js';
@@ -128,6 +129,17 @@
     fps > 0 ? `${status} · ${String(fps)} fps in the worker · main thread idle` : status,
   );
 
+  // The menu's pause switch drives this page's own button. Only when it is
+  // flipped: arriving with it already on settles first, in onMount.
+  let wasPaused = motion.paused;
+  $effect(() => {
+    if (motion.paused === wasPaused) return;
+    wasPaused = motion.paused;
+    untrack(() => {
+      if (paused !== wasPaused) togglePause();
+    });
+  });
+
   onMount(() => {
     const canvas = canvasEl;
     if (!canvas) return;
@@ -178,10 +190,10 @@
     w.postMessage(start, [offscreen]);
 
     // Motion that starts on its own and runs indefinitely needs a way to stop
-    // it. Under a reduced-motion preference it also settles by itself: the plate
+    // it. Under reduced or paused motion it also settles by itself: the plate
     // runs long enough to form a network, then holds that as a still image the
     // reader can restart if they want it.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (isStill()) {
       setTimeout(() => {
         if (!paused) togglePause();
       }, 4000);

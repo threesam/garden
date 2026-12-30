@@ -4,12 +4,13 @@
 // no WebGL, no scripts or reduced motion the still is what you see.
 import type { Attachment } from 'svelte/attachments';
 import { parseHex } from '#lib/canvas/color.js';
+import { prefersStill } from '#lib/motion.svelte.js';
 import { createVoronoi } from './voronoi-renderer';
 import { whileVisible } from './while-visible';
 
 export function voronoiDrift(src: string): Attachment<HTMLCanvasElement> {
   return (canvas) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersStill()) return;
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
     if (!gl) return;
 

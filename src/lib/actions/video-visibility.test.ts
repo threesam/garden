@@ -54,6 +54,15 @@ describe('videoVisibility', () => {
     expect(node.paused).toBe(false);
   });
 
+  it('autoplay: withdrawn and given back on screen, it stops and starts again', () => {
+    const { node, action, scroll } = setup({ autoplay: true });
+    scroll(true);
+    if (action && 'update' in action) action.update({ autoplay: false });
+    expect(node.paused).toBe(true);
+    if (action && 'update' in action) action.update({ autoplay: true });
+    expect(node.paused).toBe(false);
+  });
+
   it('autoplay: a clip the reader paused stays paused when it scrolls back in', () => {
     const { node, scroll } = setup({ autoplay: true });
     scroll(true);

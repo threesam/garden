@@ -1,3 +1,4 @@
+import { isStill } from '#lib/motion.svelte.js';
 import type { Action } from 'svelte/action';
 import { sampleImage, getGrid } from '#lib/ascii/ascii-utils.js';
 
@@ -129,6 +130,10 @@ export const asciiImage: Action<HTMLCanvasElement, AsciiImageConfig> = (canvas, 
 
 	function startTransition() {
 		if (srcs.length < 2) return;
+		if (isStill()) {
+			scheduleNext();
+			return;
+		}
 		const nextIdx = (currentIdx + 1) % srcs.length;
 		const { w, h, cols, rows } = getLayout();
 		if (w === 0 || h === 0) return;

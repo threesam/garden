@@ -3,7 +3,7 @@ import type { Sketch } from '#lib/art/types.js';
 import { loadSketch } from '#lib/art/load-sketch.js';
 import { mulberry32 } from '#lib/art/rng.js';
 import { makeNoise } from '#lib/art/noise.js';
-import { isStill } from '#lib/components/canvas/actions/while-visible.js';
+import { motion, prefersStill } from '#lib/motion.svelte.js';
 
 export interface SketchHostParams {
 	slug: string;
@@ -126,10 +126,11 @@ export const sketchHost: Action<HTMLCanvasElement, SketchHostParams> = (
 	function tickFrame() {
 		rafId = 0;
 		if (!activeRef || !api || !tick) return;
-		tick(api, frame++);
+		// Paused still draws the first frame, so a new piece isn't blank.
+		if (!motion.paused || frame === 0) tick(api, frame++);
 		// A backdrop holds its first frame under reduced motion. A piece someone
 		// opened to play with (interactive) is theirs to move.
-		if (params.interactive === false && isStill()) return;
+		if (params.interactive === false && prefersStill()) return;
 		rafId = requestAnimationFrame(tickFrame);
 	}
 
