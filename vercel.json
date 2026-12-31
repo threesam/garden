@@ -17,6 +17,71 @@
       "source": "/projects/genuary{/}?",
       "destination": "/anything-but-analog",
       "permanent": true
+    },
+    {
+      "source": "/art/genuary/:day(\\d+){/}?",
+      "destination": "/anything-but-analog/:day",
+      "permanent": true
+    },
+    {
+      "source": "/art/genuary/:day(\\d+)/about{/}?",
+      "destination": "/anything-but-analog/:day",
+      "permanent": true
+    },
+    {
+      "source": "/art/genuary{/}?",
+      "destination": "/anything-but-analog",
+      "permanent": true
+    },
+    {
+      "source": "/art/genuary/about{/}?",
+      "destination": "/anything-but-analog",
+      "permanent": true
+    },
+    {
+      "source": "/aba{/}?",
+      "destination": "/anything-but-analog",
+      "permanent": true
+    },
+    {
+      "source": "/about{/}?",
+      "destination": "/self",
+      "permanent": true
+    },
+    {
+      "source": "/contact{/}?",
+      "destination": "/links",
+      "permanent": true
+    },
+    {
+      "source": "/contact/contact{/}?",
+      "destination": "/links",
+      "permanent": true
+    },
+    {
+      "source": "/team{/}?",
+      "destination": "/links",
+      "permanent": true
+    },
+    {
+      "source": "/projects{/}?",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/this-portfolio{/}?",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/triviart{/}?",
+      "destination": "https://trivia-art.threesam.com",
+      "permanent": true
+    },
+    {
+      "source": "/projects/hard-road-of-hope{/}?",
+      "destination": "https://hardroadofhope.com",
+      "permanent": true
     }
   ],
   "headers": [
